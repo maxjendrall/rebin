@@ -90,6 +90,6 @@ func handleRequest(conn net.Conn) {
         fmt.Println("Error reading: ", err.Error())
     }
     dh := dataHandler(string(buf))
-    conn.Write([]byte("\nGenerated id: " + dh + "\n"))
+	fmt.Fprintf(conn, "\nGenerated id: %s\nRead locally: curl http://localhost:8000/%s\n", dh, dh)
     conn.Close()
 }
