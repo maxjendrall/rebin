@@ -12,20 +12,29 @@ const (
     postsDir = "./posts.ign/"
 )
 
+const terminalGuide = `REBIN  /  terminal paste
+-----------------------
+
+Send text    printf 'hello\n' | nc localhost 1337
+Read paste   curl http://localhost:8000/PASTE_ID
+
+Replace PASTE_ID with the ID from the upload receipt.
+`
+
 func rootView(w http.ResponseWriter, r *http.Request) {
-    t := time.Now()
-    io.WriteString(w, "Accesstime: " + t.Format("2006-01-02 15:04:05") + "\n\n\n")
-    if len(r.URL.Path[1:]) > 0 {
-        io.WriteString(w, "\nYou send more than nothing: " + r.URL.Path[1:])
-        data := dataHandler(r.URL.Path[1:])
-        if data != "nil" {
-            io.WriteString(w, "\nAnd your extra data is a post: \n\n" + data)
-        } else {
-            io.WriteString(w, "\nBut your extra data is useless..")
-        }
-    } else {
-        io.WriteString(w, "Usage:\n\techo test | nc localhost 1337\n\n")
-    }
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	id := r.URL.Path[1:]
+	if id == "" {
+		io.WriteString(w, terminalGuide)
+		return
+	}
+	data := dataHandler(id)
+	if data == "nil" {
+		fmt.Fprintf(w, "REBIN  /  paste not found\n\nID      %s\nHelp    curl http://localhost:8000/\n", id)
+		return
+	}
+	fmt.Fprintf(w, "REBIN  /  paste\n\nID        %s\nAccessed  %s\n\n", id, time.Now().Format("2006-01-02 15:04:05"))
+	io.WriteString(w, data)
 }
 
 func statsView(w http.ResponseWriter, r *http.Request) {
